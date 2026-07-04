@@ -11,11 +11,11 @@
       h1 { color: #333; }
       .main p { color: #666; font-size: 18px; }
 
-      /* 【紧凑】 */
+      /* 二维码卡片外框 */
       .qrcode-box {
           background: #ffffff;
-          padding: 12px;           /* 缩小内边距 */
-          border-radius: 12px;     /* 圆角变小一点 */
+          padding: 16px;           
+          border-radius: 12px;     
           display: inline-block;
           margin-top: 20px;
           box-shadow: 0 4px 12px rgba(0,0,0,0.06); 
@@ -25,16 +25,16 @@
           transform: translateY(-4px); 
       }
       
-      /* 【限制】 */
+      /* 【解决图片压扁、拉伸问题】 */
       .qrcode-img {
-          width: 140px !important;  /* 强制宽度为 140 像素（加了 !important 谁也别想超标） */
-          height: 140px !important; /* 强制高度为 140 像素 */
+          width: 150px !important;   /* 依然限制宽度保持小巧 */
+          height: auto !important;   /* 高度设为自动！这样图片绝对不会变形 */
           display: block;
           border-radius: 6px;
       }
       .qrcode-text {
-          margin: 8px 0 0 0;
-          font-size: 13px;          /* 文字也缩小一点 */
+          margin: 10px 0 0 0;
+          font-size: 13px;          
           color: #666;
           font-weight: bold;
       }
