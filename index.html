@@ -11,6 +11,34 @@
       h1 { color: #333; }
       .main p { color: #666; font-size: 18px; }
 
+      /* 【紧凑】 */
+      .qrcode-box {
+          background: #ffffff;
+          padding: 12px;           /* 缩小内边距 */
+          border-radius: 12px;     /* 圆角变小一点 */
+          display: inline-block;
+          margin-top: 20px;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.06); 
+          transition: transform 0.3s;
+      }
+      .qrcode-box:hover {
+          transform: translateY(-4px); 
+      }
+      
+      /* 【限制】 */
+      .qrcode-img {
+          width: 140px !important;  /* 强制宽度为 140 像素（加了 !important 谁也别想超标） */
+          height: 140px !important; /* 强制高度为 140 像素 */
+          display: block;
+          border-radius: 6px;
+      }
+      .qrcode-text {
+          margin: 8px 0 0 0;
+          font-size: 13px;          /* 文字也缩小一点 */
+          color: #666;
+          font-weight: bold;
+      }
+
       /* 页脚 */
       footer { padding: 15px 20px; background: #fff; border-top: 1px solid #e0e0e0; display: flex; justify-content: center; align-items: center; gap: 40px; }
       footer p { margin: 0; color: #a0a0a0; font-size: 14px; }
@@ -25,7 +53,7 @@
       .btn-1 { background: #1677ff; color: #fff; }
       .btn-2 { background: #f5f5f5; color: #666; border: 1px solid #d9d9d9; }
 
-      /* 【右上角固定头像样式】 */
+      /* 右上角固定头像样式 */
       .corner-avatar {
           position: fixed;
           top: 20px;
@@ -36,16 +64,15 @@
           cursor: pointer;
           box-shadow: 0 2px 10px rgba(0,0,0,0.15);
           transition: transform 0.2s;
-          z-index: 9999; /* 确保它的层级比弹窗还高，或者等弹窗关了就能戳 */
+          z-index: 9999;
       }
       .corner-avatar:hover {
-          transform: scale(1.1); /* 鼠标悬浮放大 */
+          transform: scale(1.1);
       }
     </style>
   </head>
   <body>
 
-    <!-- 【右上角头像图片与点击事件】 -->
     <img src="zrf.jpg" alt="头像" class="corner-avatar" onclick="alert('别乱戳！')">
 
     <div class="mask" id="pop">
@@ -63,11 +90,12 @@
       <h1>🎉 欢迎来到北方孤狼的个人网站</h1>
       <p>不要问为什么只有index，也不要问为什么如此简陋，因为我很懒</p>
 
-      <!--【群二维码】-->
+      <!-- QQ 粉丝群二维码展示区 -->
       <div class="qrcode-box">
-        <img src="qunma.jpg" alt="二维码" class="qrcode-img">
-        <p class="qrcode-text">💬 扫码加入北方孤狼的纯良网联</p>
-        </div>
+          <img src="qunma.jpg" alt="QQ粉丝群二维码" class="qrcode-img">
+          <p class="qrcode-text">💬 扫码加入 QQ 粉丝群</p>
+      </div>
+
     </div>
     
     <footer>
