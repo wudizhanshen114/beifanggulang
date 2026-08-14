@@ -39,6 +39,29 @@
           font-weight: bold;
       }
 
+      /* 【新加：问题反馈/联系作者按钮样式】 */
+      .feedback-btn-box {
+          margin-top: 25px; /* 与二维码拉开适当距离 */
+      }
+      .feedback-btn {
+          display: inline-block;
+          padding: 10px 24px;
+          font-size: 15px;
+          font-weight: bold;
+          color: #1677ff;
+          background-color: #ffffff;
+          border: 1px solid #1677ff;
+          border-radius: 20px; /* 椭圆形胶囊按钮，非常现代 */
+          text-decoration: none; /* 去掉下划线 */
+          box-shadow: 0 2px 8px rgba(22, 119, 255, 0.15);
+          transition: all 0.2s ease;
+      }
+      .feedback-btn:hover {
+          background-color: #1677ff;
+          color: #ffffff; /* 悬浮时变成蓝底白字 */
+          transform: scale(1.05); /* 微微放大 */
+      }
+
       /* 页脚 */
       footer { padding: 15px 20px; background: #fff; border-top: 1px solid #e0e0e0; display: flex; justify-content: center; align-items: center; gap: 40px; }
       footer p { margin: 0; color: #a0a0a0; font-size: 14px; }
@@ -94,6 +117,13 @@
       <div class="qrcode-box">
           <img src="qunma.jpg" alt="QQ粉丝群二维码" class="qrcode-img">
           <p class="qrcode-text">扫码加入 QQ 粉丝群</p>
+      </div>
+
+      <!-- 【新加：问题反馈/联系作者按钮】 -->
+      <div class="feedback-btn-box">
+          <a href="https://h5.cctvnews.cctv.com/szdh2023/index.html" target="_blank" class="feedback-btn">
+              📩 问题反馈 / 联系作者
+          </a>
       </div>
 
     </div>
