@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>北方孤狼的</title>
+<title>北方孤狼小游戏</title>
 <style>
   :root{
     --paper:#F5F1E8;
@@ -93,6 +93,11 @@
 
   .keys{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;color:var(--ink-3);font-size:13px;margin-top:4px}
   .keys span{display:flex;align-items:center;gap:6px}
+  .touch-keys{display:none}
+  @media (hover:none) and (pointer:coarse){
+    .kb-keys{display:none}
+    .touch-keys{display:flex}
+  }
   kbd{
     display:inline-block;min-width:22px;padding:2px 6px;border-radius:2px;text-align:center;
     background:var(--paper-hi);border:1px solid var(--line);
@@ -153,10 +158,15 @@
       <button class="btn primary" id="btn-start">开始游戏</button>
       <button class="btn" id="btn-codex">图 鉴</button>
     </div>
-    <div class="keys">
+    <div class="keys kb-keys">
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
       <span><kbd>Esc</kbd> 暂停</span>
       <span>自动瞄准射击</span>
+    </div>
+    <div class="keys touch-keys">
+      <span>按住屏幕往哪拖就往哪跑</span>
+      <span>松手就停</span>
+      <span>枪自己会打</span>
     </div>
   </div>
 
@@ -203,8 +213,12 @@ function pickOne(arr){ return arr[(Math.random() * arr.length) | 0]; }
 var cvs = document.getElementById('game');
 var ctx = cvs.getContext('2d', { alpha: false });
 var W = 800, H = 600, DPR = 1;
+var IS_TOUCH = (typeof window !== 'undefined' && 'ontouchstart' in window) ||
+  (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
 var vignette = document.createElement('canvas');
 
+/* 触屏上的暂停键：桌面有 Esc，手指没有 */
+var pauseBtn = { x: 0, y: 0, r: 26 };
 function resize(){
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = Math.max(320, window.innerWidth);
@@ -213,7 +227,13 @@ function resize(){
   cvs.height = Math.round(H * DPR);
   cvs.style.width = W + 'px';
   cvs.style.height = H + 'px';
+  pauseBtn.x = W - 30;
+  pauseBtn.y = 60;
   buildVignette();
+}
+function hitPause(x, y){
+  var dx = x - pauseBtn.x, dy = y - pauseBtn.y;
+  return dx * dx + dy * dy < pauseBtn.r * pauseBtn.r;
 }
 function buildVignette(){
   vignette.width = Math.round(W);
@@ -231,12 +251,17 @@ function buildVignette(){
 /* 纸张颗粒纹理：让纯色米白有印刷质感 */
 var noisePat = null;
 function buildNoise(){
+  /* 按物理像素画：canvas 放大 DPR 倍、每颗点仍是 1px。
+     否则手机（DPR 3）上一颗噪点会被放大成 3×3，整片糊成脏污。 */
+  var dpr = Math.min(DPR || 1, 2);
+  var S = 168;
   var c = document.createElement('canvas');
-  c.width = 168; c.height = 168;
+  c.width = c.height = Math.round(S * dpr);
   var nc = c.getContext('2d');
-  for (var i = 0; i < 2400; i++){
+  var n = Math.round(2400 * dpr * dpr);
+  for (var i = 0; i < n; i++){
     nc.fillStyle = 'rgba(36,31,25,' + (Math.random() * 0.5).toFixed(2) + ')';
-    nc.fillRect(Math.random() * 168 | 0, Math.random() * 168 | 0, 1, 1);
+    nc.fillRect(Math.random() * c.width | 0, Math.random() * c.height | 0, 1, 1);
   }
   noisePat = ctx.createPattern(c, 'repeat');
 }
@@ -1209,7 +1234,8 @@ function render(dt){
   ctx.drawImage(vignette, 0, 0, W, H);
 
   if (noisePat){
-    ctx.globalAlpha = 0.55;
+    /* 手机屏幕小、离眼近，同样透明度会更"脏"，再压一档 */
+    ctx.globalAlpha = IS_TOUCH ? 0.15 : 0.5;
     ctx.fillStyle = noisePat;
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = 1;
@@ -1729,6 +1755,22 @@ function drawHUD(){
     ctx.globalAlpha = 1;
   }
 
+  /* 触屏暂停键 */
+  if (IS_TOUCH){
+    var pb = pauseBtn, half = 13;
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = '#FFFDF8';
+    ctx.strokeStyle = 'rgba(36,31,25,0.45)';
+    ctx.lineWidth = 1.5;
+    roundRect(pb.x - half, pb.y - half, half * 2, half * 2, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#241F19';
+    ctx.fillRect(pb.x - 4.5, pb.y - 5, 2.6, 10);
+    ctx.fillRect(pb.x + 1.9, pb.y - 5, 2.6, 10);
+    ctx.globalAlpha = 1;
+  }
+
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 }
@@ -1742,7 +1784,7 @@ var CODEX = [
   { g: '敌方', e: '🐶', n: '也够',            t: '喜欢撕咬北方孤狼，随处可见',                              s: '10 血 · 8 伤害' },
   { g: '敌方', e: '🐵', n: '扣字猴',          t: '会向北方孤狼扔键盘，扣字太疯狂',                          s: '18 血 · 9 伤害 · 场上最多 4 只' },
   { g: '敌方', e: '🤖', n: '蒜香爆弹机器人',  t: '每分钟来一只，会冲撞攻击并发射户籍',                      s: '260 血 · 22 伤害 · 冲撞 ×1.8' },
-  { g: '敌方', e: '💩', n: '掰渍畜',          t: '北方孤狼的一生之敌，最后一分钟登场，一分钟内不打死直接自爆（未提及任何一个山东人）', s: '12000 血 · 46 伤害' },
+  { g: '敌方', e: '💩', n: '掰渍畜',          t: '北方孤狼的一生之敌，最后一分钟登场，一分钟内不打死直接自爆', s: '12000 血 · 46 伤害' },
 
   { g: '弹幕', e: '⌨️', n: '键盘',          t: '扣字猴扔出来的（开软件了吧）',                            s: '射程约 500' },
   { g: '弹幕', e: '🪪', n: '户籍',            t: '蒜香爆弹机器人的盒武器，当然大概是假的',                  s: '中距离' },
@@ -1934,6 +1976,7 @@ window.addEventListener('keyup', function(e){
 cvs.addEventListener('touchstart', function(e){
   if (G.state !== S.PLAY) return;
   var t = e.changedTouches[0];
+  if (hitPause(t.clientX, t.clientY)){ togglePause(); e.preventDefault(); return; }
   touch.active = true;
   touch.id = t.identifier;
   touch.x0 = t.clientX;
@@ -1966,6 +2009,12 @@ function endTouch(e){
 }
 cvs.addEventListener('touchend', endTouch);
 cvs.addEventListener('touchcancel', endTouch);
+
+/* 鼠标点暂停键（触摸屏笔记本 / 调试用；纯手机走上面的 touchstart） */
+cvs.addEventListener('mousedown', function(e){
+  if (G.state !== S.PLAY) return;
+  if (hitPause(e.clientX, e.clientY)) togglePause();
+});
 
 window.addEventListener('blur', function(){
   keys = {};
