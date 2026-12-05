@@ -187,6 +187,7 @@
     <h2>已暂停</h2>
     <button class="btn primary" id="btn-resume">继续</button>
     <button class="btn" id="btn-restart-pause">重新开始</button>
+    <button class="btn" id="btn-menu-pause">返回主菜单</button>
   </div>
 
   <div class="screen hidden" id="scr-over">
@@ -213,6 +214,9 @@ function pickOne(arr){ return arr[(Math.random() * arr.length) | 0]; }
 var cvs = document.getElementById('game');
 var ctx = cvs.getContext('2d', { alpha: false });
 var W = 800, H = 600, DPR = 1;
+/* VIEW = 世界层缩放。手机短边只有 390，按 1:1 画的话一屏只看到 390 宽的世界，
+   敌人从边上冲出来根本来不及反应。按短边撑到 620 逻辑像素来反推缩放。 */
+var VIEW = 1, VW = 800, VH = 600;
 var IS_TOUCH = (typeof window !== 'undefined' && 'ontouchstart' in window) ||
   (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
 var vignette = document.createElement('canvas');
@@ -223,6 +227,9 @@ function resize(){
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = Math.max(320, window.innerWidth);
   H = Math.max(320, window.innerHeight);
+  VIEW = Math.max(0.55, Math.min(1, Math.min(W, H) / 620));
+  VW = W / VIEW;
+  VH = H / VIEW;
   cvs.width = Math.round(W * DPR);
   cvs.height = Math.round(H * DPR);
   cvs.style.width = W + 'px';
@@ -1217,8 +1224,11 @@ function render(dt){
     G.shake *= Math.pow(0.0022, Math.max(dt, 0.001));
     if (G.shake < 0.15) G.shake = 0;
   }
-  var ox = W / 2 - G.cam.x + sx;
-  var oy = H / 2 - G.cam.y + sy;
+  var ox = VW / 2 - G.cam.x + sx;
+  var oy = VH / 2 - G.cam.y + sy;
+
+  /* 世界层走 VIEW 缩放，UI 层回到 1:1 */
+  ctx.setTransform(DPR * VIEW, 0, 0, DPR * VIEW, 0, 0);
 
   drawBackground(ox, oy);
   drawArena(ox, oy);
@@ -1231,6 +1241,7 @@ function render(dt){
   drawParticles(ox, oy);
   drawTexts(ox, oy);
 
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.drawImage(vignette, 0, 0, W, H);
 
   if (noisePat){
@@ -1255,24 +1266,24 @@ function drawBackground(ox, oy){
   ctx.strokeStyle = 'rgba(36,31,25,0.07)';
   ctx.beginPath();
   var x0 = ((ox % gs) + gs) % gs;
-  for (var x = x0; x <= W; x += gs){
+  for (var x = x0; x <= VW; x += gs){
     ctx.moveTo(x + 0.5, 0);
-    ctx.lineTo(x + 0.5, H);
+    ctx.lineTo(x + 0.5, VH);
   }
   var y0 = ((oy % gs) + gs) % gs;
-  for (var y = y0; y <= H; y += gs){
+  for (var y = y0; y <= VH; y += gs){
     ctx.moveTo(0, y + 0.5);
-    ctx.lineTo(W, y + 0.5);
+    ctx.lineTo(VW, y + 0.5);
   }
   ctx.stroke();
 
   // 世界坐标下的大地面色块，增加空间感
   var big = 480;
   ctx.fillStyle = 'rgba(216,206,186,0.18)';
-  var bx0 = Math.floor((G.cam.x - W / 2) / big) * big;
-  var by0 = Math.floor((G.cam.y - H / 2) / big) * big;
-  for (var bx = bx0; bx < G.cam.x + W / 2 + big; bx += big){
-    for (var by = by0; by < G.cam.y + H / 2 + big; by += big){
+  var bx0 = Math.floor((G.cam.x - VW / 2) / big) * big;
+  var by0 = Math.floor((G.cam.y - VH / 2) / big) * big;
+  for (var bx = bx0; bx < G.cam.x + VW / 2 + big; bx += big){
+    for (var by = by0; by < G.cam.y + VH / 2 + big; by += big){
       if (((bx / big) + (by / big)) % 2 === 0){
         ctx.fillRect(bx + ox, by + oy, big, big);
       }
@@ -1308,7 +1319,7 @@ function drawGems(ox, oy){
   for (var i = 0; i < G.gems.length; i++){
     var g = G.gems[i];
     var x = g.x + ox, y = g.y + oy;
-    if (x < -24 || x > W + 24 || y < -24 || y > H + 24) continue;
+    if (x < -24 || x > VW + 24 || y < -24 || y > VH + 24) continue;
     var s = 21 + Math.sin(g.t * 9 + i) * 1.4;
 
     ctx.globalAlpha = 0.16;
@@ -1406,7 +1417,7 @@ function drawEnemies(ox, oy){
     if (e.dead) continue;
     var x = e.x + ox, y = e.y + oy;
     var pad = e.r + 26;
-    if (x < -pad || x > W + pad || y < -pad || y > H + pad) continue;
+    if (x < -pad || x > VW + pad || y < -pad || y > VH + pad) continue;
 
     // 脚下椭圆投影：贴纸"落"在纸面上
     ctx.save();
@@ -1523,7 +1534,7 @@ function drawBullets(ox, oy){
   for (var i = 0; i < G.bullets.length; i++){
     var b = G.bullets[i];
     var x = b.x + ox, y = b.y + oy;
-    if (x < -30 || x > W + 30 || y < -30 || y > H + 30) continue;
+    if (x < -30 || x > VW + 30 || y < -30 || y > VH + 30) continue;
 
     // 水痕拖尾
     ctx.globalAlpha = 0.34;
@@ -1554,7 +1565,7 @@ function drawEnemyBullets(ox, oy){
   for (var i = 0; i < G.ebullets.length; i++){
     var b = G.ebullets[i];
     var x = b.x + ox, y = b.y + oy;
-    if (x < -30 || x > W + 30 || y < -30 || y > H + 30) continue;
+    if (x < -30 || x > VW + 30 || y < -30 || y > VH + 30) continue;
 
     ctx.save();
     ctx.translate(x, y);
@@ -2031,6 +2042,12 @@ $('btn-codex').addEventListener('click', openCodex);
 $('btn-codex-close').addEventListener('click', closeCodex);
 $('btn-resume').addEventListener('click', togglePause);
 $('btn-restart-pause').addEventListener('click', function(){ hide('scr-pause'); startGame(); });
+$('btn-menu-pause').addEventListener('click', function(){
+  hideAll();
+  resetGame();
+  G.state = S.MENU;
+  show('scr-menu');
+});
 $('btn-restart').addEventListener('click', startGame);
 
 /* ══════════════════ 主循环 ══════════════════ */
